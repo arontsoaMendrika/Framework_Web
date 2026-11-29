@@ -15,6 +15,8 @@ import main.java.annotation.RestAPI;
 import com.google.gson.Gson;
 import main.java.annotation.Authenticated;
 import main.java.annotation.Role;
+import java.sql.Date;
+import java.time.LocalDate;
 
 @jakarta.servlet.annotation.MultipartConfig
 public class FrontControllerServlet extends HttpServlet {
@@ -57,7 +59,9 @@ public class FrontControllerServlet extends HttpServlet {
                 clazz.isPrimitive() ||
                 clazz.equals(Integer.class) ||
                 clazz.equals(Double.class) ||
-                clazz.equals(Boolean.class);
+                clazz.equals(Boolean.class) ||
+                clazz.equals(Date.class) ||
+                clazz.equals(LocalDate.class);
     }
 
     private Object convertValue(String value, Class<?> targetType) {
@@ -69,6 +73,12 @@ public class FrontControllerServlet extends HttpServlet {
         }
         if (targetType.equals(boolean.class) || targetType.equals(Boolean.class)) {
             return Boolean.parseBoolean(value);
+        }
+        if(targetType.equals(Date.class)){
+            return Date.valueOf(value.trim());
+        }
+        if(targetType.equals(LocalDate.class)){
+            return LocalDate.parse(value.trim());
         }
         return value;
     }
@@ -315,7 +325,10 @@ public class FrontControllerServlet extends HttpServlet {
                         sessionToSync = appCtx.getOrCreate(nativeSession);
                         parameterValues[i] = sessionToSync;
 
-                    } else if (HttpServletRequest.class.isAssignableFrom(paramType)) {
+                    } else if (paramType.equals(ApplicationContext.class)) {
+                        parameterValues[i] = getServletContext().getAttribute("applicationContext");
+
+                    }else if (HttpServletRequest.class.isAssignableFrom(paramType)) {
                         parameterValues[i] = request;
 
                     } else if (HttpServletResponse.class.isAssignableFrom(paramType)) {
@@ -374,6 +387,11 @@ public class FrontControllerServlet extends HttpServlet {
                         for (Map.Entry<String, Object> entry : mv.getModel().entrySet()) {
                             request.setAttribute(entry.getKey(), entry.getValue());
                         }
+                    }
+                    if(mv.getViewName()!=null && mv.getViewName().startsWith("redirect:")){
+                        String cible = mv.getViewName().substring("redirect:".length());
+                        response.sendRedirect(request.getContextPath() + cible);
+                        return ;
                     }
                     String cheminJsp = this.prefix + mv.getViewName() + this.suffix;
 

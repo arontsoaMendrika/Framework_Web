@@ -9,6 +9,7 @@ LIB_DIR="lib"
 TOMCAT_WEBAPPS="/Users/mendrika/Documents/TOMCAT/webapps"
 SERVLET_API_JAR="$LIB_DIR/servlet-api.jar"
 GSON_JAR="$LIB_DIR/gson-2.11.0.jar"
+JPA_JAR="$LIB_DIR/jakarta.persistence-api-3.1.0.jar"
 FRAMEWORK_JAR="framework-web.jar"
 
 # Nettoyage et création du répertoire temporaire
@@ -24,7 +25,7 @@ find $SRC_DIR -name "*.java" > sources.txt
 chmod +r sources.txt
 echo "source="
 cat sources.txt
-javac -parameters -cp "$SERVLET_API_JAR:$GSON_JAR" -d $BUILD_DIR/WEB-INF/classes @sources.txt
+javac -parameters -cp "$SERVLET_API_JAR:$GSON_JAR:$JPA_JAR" -d $BUILD_DIR/WEB-INF/classes @sources.txt
 rm sources.txt
 
 cp "$GSON_JAR" "$BUILD_DIR/WEB-INF/lib/"
