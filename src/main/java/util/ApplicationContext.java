@@ -55,5 +55,22 @@ public class ApplicationContext {
             emf.close();
         }
     }
+    
+    private final Map<String, Object> controllers = new ConcurrentHashMap<>();
+
+    public Object getOrCreateController(Class<?> clazz) throws ReflectiveOperationException {
+        String key = clazz.getName();
+        Object instance = controllers.get(key);
+        if (instance == null) {
+            synchronized (controllers) { 
+                instance = controllers.get(key);
+                if (instance == null) {
+                    instance = clazz.getDeclaredConstructor().newInstance();
+                    controllers.put(key, instance);
+                }
+            }
+        }
+        return instance;
+    }
 
 }

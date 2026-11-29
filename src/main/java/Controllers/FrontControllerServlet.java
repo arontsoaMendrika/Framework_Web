@@ -197,8 +197,9 @@ public class FrontControllerServlet extends HttpServlet {
             }
 
             try {
-                Object controleurInstance = clazz.getDeclaredConstructor().newInstance();
-
+                // Object controleurInstance = clazz.getDeclaredConstructor().newInstance();
+                    ApplicationContext contexteApp = (ApplicationContext) getServletContext().getAttribute("applicationContext");
+                    Object controleurInstance = contexteApp.getOrCreateController(clazz);
                 // SPRINT 7 : BINDING DES PARAMÈTRES (AVEC @RequestParam SUR LA MÉTHODE)
 
                 java.lang.reflect.Parameter[] parameters = method.getParameters();
