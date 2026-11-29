@@ -44,12 +44,17 @@ public class Util {
         if(files == null) return classes;
 
         for(File file : files){
-            if(file.getName().endsWith(".class")){
-                String className = packageName + '.' + file.getName().substring(0,file.getName().length()-6);
-                classes.add(Class.forName(className));
+            // if(file.getName().endsWith(".class")){
+            //     String className = packageName + '.' + file.getName().substring(0,file.getName().length()-6);
+            //     classes.add(Class.forName(className));
+            // }
+            if(file.isDirectory()){
+                classes.addAll(findClasses(file, packageName +'.'+ file.getName()));
+            }else if(file.getName().endsWith(".class")){
+                String className=packageName + '.' + file.getName().substring(0,file.getName().length()-6);
+                classes.add(Class.forName(className,false,Thread.currentThread().getContextClassLoader()));
             }
         }
-
         return classes;
     }
 }
